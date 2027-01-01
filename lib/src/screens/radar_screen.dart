@@ -104,7 +104,22 @@ class _RadarScreenState extends State<RadarScreen> {
               'Exclusivas y cómics registrados. Consulta siempre la fuente original.',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: () async {
+                  final saved = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => _AddOpportunityDialog(api: _api),
+                  );
+                  if (saved == true) _reload();
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('Añadir cómic'),
+              ),
+            ),
+            const SizedBox(height: 10),
             FutureBuilder<Map<String, dynamic>>(
               future: _sourceStatus,
               builder: (context, snapshot) {
@@ -339,6 +354,169 @@ class _MessagePanel extends StatelessWidget {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+class _AddOpportunityDialog extends StatefulWidget {
+  const _AddOpportunityDialog({required this.api});
+  final RadarApi api;
+
+  @override
+  State<_AddOpportunityDialog> createState() => _AddOpportunityDialogState();
+}
+
+class _AddOpportunityDialogState extends State<_AddOpportunityDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _issue = TextEditingController();
+  final _publisher = TextEditingController();
+  final _artist = TextEditingController();
+  final _store = TextEditingController();
+  final _variant = TextEditingController();
+  final _price = TextEditingController();
+  final _currency = TextEditingController(text: 'USD');
+  final _availability = TextEditingController();
+  final _sourceUrl = TextEditingController();
+  final _sourceName = TextEditingController();
+  final _notes = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _title, _issue, _publisher, _artist, _store, _variant, _price,
+      _currency, _availability, _sourceUrl, _sourceName, _notes,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _required(String? value) =>
+      value == null || value.trim().isEmpty ? 'Campo obligatorio' : null;
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    final price = _price.text.trim().isEmpty ? null : num.tryParse(_price.text.trim().replaceAll(',', '.'));
+    if (_price.text.trim().isNotEmpty && price == null) {
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('El precio no tiene un formato válido.')),
+      );
+      return;
+    }
+    try {
+      await widget.api.createOpportunity({
+        'title': _title.text.trim(),
+        'issue': _issue.text.trim().isEmpty ? null : _issue.text.trim(),
+        'publisher': _publisher.text.trim(),
+        'artist': _artist.text.trim().isEmpty ? null : _artist.text.trim(),
+        'store': _store.text.trim(),
+        'variant': _variant.text.trim().isEmpty ? null : _variant.text.trim(),
+        'price': price,
+        'currency': price == null ? null : _currency.text.trim().toUpperCase(),
+        'availability': _availability.text.trim().isEmpty ? null : _availability.text.trim(),
+        'source_url': _sourceUrl.text.trim(),
+        'source_name': _sourceName.text.trim(),
+        'checked_at': DateTime.now().toUtc().toIso8601String(),
+        'status': 'pending_review',
+        'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al guardar: $error')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Registrar cómic'),
+      content: SizedBox(
+        width: 520,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Se guardará como PENDIENTE DE REVISIÓN. Añade siempre la página original como fuente.',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 12),
+                _field(_title, 'Título *', validator: _required),
+                _field(_issue, 'Número / edición'),
+                _field(_publisher, 'Editorial *', validator: _required),
+                _field(_artist, 'Autor / artista'),
+                _field(_store, 'Tienda *', validator: _required),
+                _field(_variant, 'Variante / portada'),
+                Row(children: [
+                  Expanded(child: _field(_price, 'Precio anunciado', keyboard: TextInputType.number)),
+                  const SizedBox(width: 8),
+                  SizedBox(width: 100, child: _field(_currency, 'Moneda')),
+                ]),
+                _field(_availability, 'Disponibilidad indicada'),
+                _field(_sourceName, 'Nombre de la fuente *', validator: _required),
+                _field(_sourceUrl, 'URL de la página original *',
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) return 'Campo obligatorio';
+                    final uri = Uri.tryParse(value.trim());
+                    if (uri == null || !uri.hasScheme || (uri.scheme != 'https' && uri.scheme != 'http')) {
+                      return 'Introduce una URL http o https válida';
+                    }
+                    return null;
+                  },
+                  keyboard: TextInputType.url),
+                _field(_notes, 'Notas / evidencia', maxLines: 3),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('Guardar pendiente'),
+        ),
+      ],
+    );
+  }
+
+  Widget _field(
+    TextEditingController controller,
+    String label, {
+    String? Function(String?)? validator,
+    TextInputType? keyboard,
+    int maxLines = 1,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: TextFormField(
+        controller: controller,
+        validator: validator,
+        keyboardType: keyboard,
+        maxLines: maxLines,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          isDense: true,
         ),
       ),
     );
