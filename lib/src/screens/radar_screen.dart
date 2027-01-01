@@ -30,14 +30,28 @@ class _RadarScreenState extends State<RadarScreen> {
     super.dispose();
   }
 
-  void _reload() {
-    setState(() {
-      _opportunities = _api.opportunities(
-        query: _searchController.text,
-        status: _status,
-      );
-      _sourceStatus = _api.sourceStatus();
-    });
+  Future<void> _reload() async {
+    final opportunities = _api.opportunities(
+      query: _searchController.text,
+      status: _status,
+    );
+    final sourceStatus = _api.sourceStatus();
+    if (mounted) {
+      setState(() {
+        _opportunities = opportunities;
+        _sourceStatus = sourceStatus;
+      });
+    }
+    // Keep pull-to-refresh visible until both requests have settled. The
+    // FutureBuilders below remain responsible for presenting any errors.
+    try {
+      await Future.wait([
+        opportunities.then<void>((_) {}),
+        sourceStatus.then<void>((_) {}),
+      ]);
+    } catch (_) {
+      // Errors are surfaced by the corresponding FutureBuilder.
+    }
   }
 
   String _statusLabel(String status) {
@@ -181,7 +195,7 @@ class _RadarScreenState extends State<RadarScreen> {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _status,
+              initialValue: _status,
               decoration: const InputDecoration(
                 labelText: 'Estado de verificación',
                 border: OutlineInputBorder(),
@@ -228,7 +242,7 @@ class _RadarScreenState extends State<RadarScreen> {
                     );
                   }
                   return RefreshIndicator(
-                    onRefresh: () async => _reload(),
+                    onRefresh: _reload,
                     child: ListView.separated(
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemCount: items.length,
