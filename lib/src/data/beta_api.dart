@@ -85,6 +85,24 @@ class RadarApi {
         .toList();
   }
 
+  Future<void> createOpportunity(Map<String, dynamic> payload) async {
+    final response = await http
+        .post(
+          Uri.parse('$radarApiBaseUrl/v1/opportunities'),
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode(payload),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 201) {
+      String detail = 'No se pudo guardar el cómic.';
+      try {
+        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        detail = body['detail']?.toString() ?? detail;
+      } catch (_) {}
+      throw Exception(detail);
+    }
+  }
+
   Future<Map<String, dynamic>> sourceStatus() async {
     final response = await http
         .get(Uri.parse('$radarApiBaseUrl/v1/sources/status'))
