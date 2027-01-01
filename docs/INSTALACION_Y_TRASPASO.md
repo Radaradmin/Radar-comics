@@ -20,7 +20,7 @@ cd Radar-comics
 ## Instalar y arrancar
 Ejecuta `scripts\windows\instalar.bat` una vez. Después ejecuta `scripts\windows\iniciar.bat`.
 
-La aplicación Flutter Web se abrirá en Chrome. La API local responde en:
+El proyecto ya incluye la carpeta `web/` necesaria para ejecutar y compilar Flutter Web. La aplicación se abrirá en Chrome. La API local responde en:
 - http://127.0.0.1:8000/
 - http://127.0.0.1:8000/docs
 - http://127.0.0.1:8000/v1/sources/status
