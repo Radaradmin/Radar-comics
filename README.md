@@ -1,72 +1,47 @@
-# Comic Radar Flutter App v0.1
+# Radar Comics — Beta 1.0
 
-Primera base real de la app multiplataforma de Comic Radar.
+Radar Comics es una herramienta de descubrimiento e inteligencia del mercado del cómic.
 
-## Plataformas objetivo
+**Principio del producto:** Radar Comics descubre; el usuario decide.
 
-- iPhone / iPad
-- Android
-- Windows
-- Web
+## Alcance de Beta 1.0
 
-## Qué incluye
+La navegación objetivo tiene cinco secciones: **Radar, Buscar, Watchlist, Radar Live y Perfil**.
 
-- Una sola base de código Flutter.
-- Navegación principal:
-  - Radar
-  - Hot
-  - Artists
-  - Stores
-  - Following
-- Identidad visual tipo cómic:
-  - viñetas
-  - colores vivos
-  - bordes gruesos
-  - badges tipo cómic
-- Datos demo preparados para conectarse al backend/Radar Engine.
-- Estructura preparada para crecer.
+La beta muestra hechos observables: exclusivas, ratios, artistas, editoriales, tiendas, precio publicado, disponibilidad declarada, preventas, agotados, firmas, fechas y cambios detectados.
 
-## Cómo ejecutarlo
+Quedan fuera de Beta 1.0:
+- Puntuaciones predictivas o Radar Score.
+- Recomendaciones de compra o venta.
+- Valoraciones estimadas de colecciones.
+- La sección Mi Colección.
 
-1. Instalar Flutter:
-   https://docs.flutter.dev/get-started/install
+La IA, si se activa, solo podrá resumir datos objetivos y sus fuentes.
 
-2. Entrar en la carpeta:
+## Estado de los datos
 
-```bash
-cd comic_radar_app
-```
+El backend incluido ahora ofrece un contrato API inicial y registros de demostración (is_demo: true). No deben interpretarse como inventario, precios ni alertas reales. La conexión de fuentes y la validación de disponibilidad son trabajo pendiente.
 
-3. Descargar dependencias:
+## Backend local
 
-```bash
-flutter pub get
-```
+Requisitos: Python 3.11 o superior.
 
-4. Ejecutar en web:
+    cd backend
+    python -m pip install -r requirements.txt
+    python -m uvicorn app.main:app --reload
 
-```bash
-flutter run -d chrome
-```
+- Salud: http://127.0.0.1:8000/health
+- Radar Beta API: http://127.0.0.1:8000/api/v1/radar
+- Documentación: http://127.0.0.1:8000/docs
 
-5. Ejecutar en Windows:
+## Aplicación Flutter
 
-```bash
-flutter run -d windows
-```
+La carpeta lib/ conserva el prototipo visual Flutter previo. Todavía utiliza navegación y modelos antiguos con datos demo; no está conectada al contrato API Beta 1.0. La adaptación de la app móvil/web y sus pruebas es el siguiente bloque de integración.
 
-6. Ejecutar en Android/iPhone:
+## Hitos para abrir la beta a usuarios
 
-```bash
-flutter devices
-flutter run -d <device_id>
-```
-
-## Próximo paso
-
-Conectar esta app al backend real:
-
-- GET /opportunities
-- GET /artists
-- GET /stores
-- POST /alerts
+1. Integrar Flutter con GET /api/v1/radar y estados de carga/error/vacío.
+2. Implementar Buscar, Watchlist, Radar Live y Perfil según el alcance aprobado.
+3. Conectar fuentes autorizadas y registrar fuente, fecha y cambios observados.
+4. Añadir autenticación, persistencia, alertas y controles de privacidad.
+5. Ejecutar pruebas automatizadas y una prueba de despliegue antes de invitar betatesters.
