@@ -19,6 +19,10 @@ Primera versión de trabajo de la aplicación multiplataforma Flutter y su API F
 - Flutter estable (Dart 3.3+).
 - Chrome para probar la versión web.
 
+## Instalación rápida en Windows
+
+También puedes ejecutar `scripts/windows/instalar.bat` y después `scripts/windows/iniciar.bat`. Estos scripts requieren Git, Python 3.11+ y Flutter instalados y disponibles en PATH. La instalación descarga dependencias y el inicio abre la API local y Flutter Web en Chrome.
+
 ## 1. Arrancar la API (Windows PowerShell)
 
 Desde la carpeta del repositorio:
@@ -47,13 +51,7 @@ flutter pub get
 flutter run -d chrome --dart-define=RADAR_API_URL=http://127.0.0.1:8000
 ```
 
-Para Android/iOS o un dispositivo físico, sustituye `127.0.0.1` por la IP local del ordenador donde se ejecuta la API:
-
-```powershell
-flutter run --dart-define=RADAR_API_URL=http://IP-DE-TU-ORDENADOR:8000
-```
-
-Asegúrate de que ambos dispositivos están en la misma red y que el firewall permite la conexión.
+**Esta beta se ejecuta únicamente en el mismo ordenador.** El servidor se inicia ligado a `127.0.0.1` y no tiene autenticación. No cambies el host a `0.0.0.0` ni abras el puerto 8000 en el router o firewall para acceder desde otros dispositivos. El acceso desde móvil u otro ordenador se habilitará cuando exista autenticación y una configuración segura de red.
 
 ## 3. Registrar el primer cómic
 
