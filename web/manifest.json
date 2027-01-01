@@ -1,0 +1,10 @@
+{
+  "name": "Radar Cómics",
+  "short_name": "Radar Cómics",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff8df",
+  "theme_color": "#111111",
+  "description": "Registro y seguimiento de cómics exclusivos.",
+  "orientation": "any"
+}
