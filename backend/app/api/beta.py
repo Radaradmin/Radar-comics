@@ -3,6 +3,7 @@
 This first iteration uses SQLite and manual curation. It deliberately has no
 crawler and never labels demo fixtures as real opportunities.
 """
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
@@ -44,22 +45,27 @@ class Opportunity(OpportunityInput):
     id: int
 
 
+@contextmanager
 def connect():
+    """Open a short-lived SQLite connection and always close it."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS opportunities (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL, issue TEXT, publisher TEXT NOT NULL,
-            artist TEXT, store TEXT NOT NULL, variant TEXT, price REAL,
-            currency TEXT, availability TEXT, source_url TEXT NOT NULL,
-            source_name TEXT NOT NULL, checked_at TEXT NOT NULL,
-            status TEXT NOT NULL, notes TEXT
-        )
-    """)
-    conn.commit()
-    return conn
+    try:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS opportunities (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL, issue TEXT, publisher TEXT NOT NULL,
+                artist TEXT, store TEXT NOT NULL, variant TEXT, price REAL,
+                currency TEXT, availability TEXT, source_url TEXT NOT NULL,
+                source_name TEXT NOT NULL, checked_at TEXT NOT NULL,
+                status TEXT NOT NULL, notes TEXT
+            )
+        """)
+        conn.commit()
+        yield conn
+    finally:
+        conn.close()
 
 
 @router.get("/opportunities", response_model=list[Opportunity])
