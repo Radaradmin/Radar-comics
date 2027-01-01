@@ -8,6 +8,7 @@ class ComicColors {
   static const blue = Color(0xFF0069B8);
   static const yellow = Color(0xFFFFD51F);
   static const green = Color(0xFF27AE60);
+  static const purple = Color(0xFF7B3FB6);
 }
 
 class ComicTheme {
