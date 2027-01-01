@@ -17,6 +17,11 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      - run: flutter build web --dart-define=RADAR_API_URL=http://127.0.0.1:8000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radar-comics-beta-1-web
+          path: build/web
 
   backend:
     runs-on: ubuntu-latest
