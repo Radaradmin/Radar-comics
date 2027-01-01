@@ -1,44 +1,51 @@
-from app.models.opportunity import Opportunity
+"""Radar feed service.
+
+This curated feed is explicitly marked as demo data. Real source ingestion
+must replace it before the app is presented as showing live market data.
+"""
+from datetime import datetime, timezone
+
+from app.models.opportunity import RadarItem
 
 
-def get_today_opportunities() -> list[Opportunity]:
-    """Temporary curated data for the private beta API contract.
-
-    The next commit will replace this with data produced by the first crawler
-    connector and Atlas normalizer.
-    """
+def get_today_opportunities() -> list[RadarItem]:
+    observed = datetime.now(timezone.utc)
     return [
-        Opportunity(
+        RadarItem(
+            id="demo-001",
             title="Ultimate Spider-Man",
             issue="#12",
             publisher="Marvel",
             artist="Marco Checchetto",
-            cover_type="Main cover",
-            reason="Strong current demand, key creative team and high collector attention.",
-            score=92,
-            risk="medium",
-            source="demo",
+            cover_type="Portada principal",
+            store="Tienda de ejemplo",
+            price=None,
+            currency="USD",
+            availability="Sin verificar",
+            status="Ejemplo de ficha",
+            release_date=None,
+            source_name="Datos de demostración",
+            source_url=None,
+            observed_at=observed,
+            updated_at=None,
+            change_type="alta_demo",
+            summary="Registro de demostración. No representa disponibilidad ni precio real.",
+            is_demo=True,
         ),
-        Opportunity(
+        RadarItem(
+            id="demo-002",
             title="Transformers",
             issue="#21",
-            publisher="Image / Skybound",
+            publisher="Skybound / Image",
             artist="Daniel Warren Johnson",
-            cover_type="Variant watch",
-            reason="Energetic franchise momentum and strong artist-driven collector demand.",
-            score=88,
-            risk="medium",
-            source="demo",
-        ),
-        Opportunity(
-            title="Something is Killing the Children",
-            issue="#41",
-            publisher="BOOM! Studios",
-            artist="Werther Dell'Edera",
-            cover_type="Series watch",
-            reason="Long-term collector base and continued interest in horror comics.",
-            score=84,
-            risk="medium-high",
-            source="demo",
+            cover_type="Edición de ejemplo",
+            store="Tienda de ejemplo",
+            availability="Sin verificar",
+            status="Ejemplo de ficha",
+            source_name="Datos de demostración",
+            observed_at=observed,
+            change_type="alta_demo",
+            summary="Registro de demostración para validar la interfaz y el contrato de datos.",
+            is_demo=True,
         ),
     ]
