@@ -12,7 +12,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 router = APIRouter()
-DB_PATH = Path(__file__).resolve().parents[3] / "radar_beta.sqlite3"
+DB_PATH = Path(__file__).resolve().parents[2] / "radar_beta.sqlite3"
 
 
 class VerificationStatus(str, Enum):
